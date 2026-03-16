@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>🐾 Animal World — мобильная викторина</title>
+    <style>
+        /* СБРОС И БАЗОВЫЕ СТИЛИ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(145deg, #1b4d3d 0%, #2a6e5a 100%);
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+        
+        .quiz-container {
+            max-width: 1200px;
+            width: 100%;
+            background: rgba(255, 248, 235, 0.95);
+            backdrop-filter: blur(8px);
+            border-radius: 40px 40px 30px 30px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.4);
+            padding: 20px 15px 100px;
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        /* ЗАГОЛОВОК */
+        h1 {
+            font-size: 2.2rem;
+            text-align: center;
+            color: #fbe9c3;
+            text-shadow: 3px 3px 0 #b84a2c, 5px 5px 0 #00000030;
+            letter-spacing: 1px;
+            margin-top: 0;
+            margin-bottom: 5px;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+        
+        .sub {
+            text-align: center;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #ffddb0;
+            background: #332211aa;
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 40px;
+            margin: 0 auto 20px;
+            backdrop-filter: blur(4px);
+            border: 2px solid #ffe7b0;
+            width: auto;
+        }
+        
+        /* ТАБЫ - горизонтальный скролл при необходимости */
+        .tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            gap: 8px;
+            margin-bottom: 20px;
+            padding-bottom: 5px;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: thin;
+        }
+        
+        .tabs::-webkit-scrollbar {
+            height: 4px;
+        }
+        
+        .tabs::-webkit-scrollbar-thumb {
+            background: #f9b23f;
+            border-radius: 10px;
+        }
+        
+        .tab-btn {
+            background: #e3c9a0;
+            border: 3px solid #936e38;
+            color: #3d2b12;
+            font-weight: 800;
+            font-size: 1rem;
+            padding: 10px 16px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 0 #6b4f28;
+            letter-spacing: 0.5px;
+            border: none;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .tab-btn.active {
+            background: #f9b23f;
+            color: #1d2f1d;
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #6b4f28;
+        }
+        
+        /* ЗАГОЛОВКИ РАУНДОВ */
+        .round-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin: 15px 0 15px;
+            color: #1e3f32;
+            background: #dbf0e6;
+            display: inline-block;
+            padding: 6px 25px;
+            border-radius: 40px;
+            border: 3px solid #ffb882;
+        }
+        
+        /* СЕТКА КАРТОЧЕК */
+        .card-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        /* КАРТОЧКА ВОПРОСА */
+        .question-card {
+            background: white;
+            border-radius: 25px;
+            padding: 15px;
+            box-shadow: 0 8px 0 #6d4c41, 0 5px 12px rgba(0,0,0,0.2);
+            border: 3px solid #af7f5a;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .q-num {
+            background: #ca6f3e;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            border: 3px solid #ffe39c;
+        }
+        
+        .q-content {
+            font-size: 1rem;
+            margin: 5px 0 12px;
+            background: #f2efd0;
+            padding: 12px;
+            border-radius: 20px;
+            border: 2px dashed #4b7b5e;
+            font-weight: 600;
+            color: #1d442c;
+            text-align: center;
+            line-height: 1.4;
+        }
+        
+        .flag-badge {
+            font-size: 1.1rem;
+            font-weight: 600;
+            background: #ffe1b3;
+            border-radius: 40px;
+            padding: 5px 10px;
+            margin-bottom: 8px;
+            border: 2px solid #af7b51;
+            text-align: center;
+            display: inline-block;
+            align-self: flex-start;
+        }
+        
+        /* КНОПКА ЗВУКА */
+        .sound-btn {
+            background: #ff9800;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin: 8px 0 12px;
+            cursor: pointer;
+            border-bottom: 5px solid #b86e0c;
+            transition: 0.05s linear;
+            width: 100%;
+            touch-action: manipulation;
+            min-height: 55px;
+        }
+        
+        .sound-btn:active {
+            border-bottom-width: 2px;
+            transform: translateY(3px);
+        }
+        
+        .sound-btn.playing {
+            background: #4caf50;
+            border-bottom-color: #1d5e3a;
+        }
+        
+        /* ОБЛАСТЬ ОТВЕТА */
+        .answer-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        
+        .answer-input {
+            padding: 14px 12px;
+            border-radius: 40px;
+            border: 3px solid #7b5d47;
+            font-weight: 600;
+            font-size: 1rem;
+            text-align: center;
+            background: #fffae7;
+            width: 100%;
+            -webkit-appearance: none;
+        }
+        
+        .check-btn {
+            background: #4f9e6a;
+            border: none;
+            padding: 14px 5px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 800;
+            font-size: 1.2rem;
+            border-bottom: 5px solid #1d5e3a;
+            cursor: pointer;
+            touch-action: manipulation;
+            min-height: 55px;
+        }
+        
+        .check-btn:active {
+            border-bottom-width: 2px;
+            transform: translateY(3px);
+        }
+        
+        .result-badge {
+            font-size: 1.2rem;
+            text-align: center;
+            font-weight: 800;
+            min-height: 28px;
+        }
+        
+        .round-block {
+            background: #b6d9c780;
+            border-radius: 40px;
+            padding: 15px 15px 20px;
+            margin-bottom: 25px;
+            border: 4px solid #fbe49b;
+        }
+        
+        .footer-note {
+            text-align: center;
+            color: #fcf0cf;
+            font-weight: 600;
+            font-size: 1rem;
+            background: #18473b;
+            padding: 12px;
+            border-radius: 40px;
+            border: 3px solid #f4cda6;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        /* МОБИЛЬНАЯ ПАНЕЛЬ СТАТИСТИКИ (СВЕРХУ) */
+        .stats-bar {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 12px 15px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: 3px solid #4CAF50;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .stats-bar span {
+            color: #1b4d3d;
+        }
+        
+        .stats-bar .correct {
+            color: #4CAF50;
+        }
+        
+        .stats-bar .wrong {
+            color: #f44336;
+        }
+        
+        /* КНОПКА ОТПРАВКИ - ПО ЦЕНТРУ ВНИЗУ */
+        .send-btn-container {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            z-index: 9999;
+            padding: 0 15px;
+            pointer-events: none;
+        }
+        
+        .send-btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 16px 25px;
+            border-radius: 60px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #2e7d32, 0 10px 25px rgba(0,0,0,0.4);
+            border-bottom: 5px solid #2e7d32;
+            transition: 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            pointer-events: auto;
+            max-width: 90%;
+            white-space: nowrap;
+        }
+        
+        .send-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #2e7d32, 0 10px 25px rgba(0,0,0,0.4);
+        }
+        
+        .send-btn.sending {
+            background: #ff9800;
+            border-bottom-color: #b86e0c;
+            pointer-events: none;
+        }
+        
+        /* МОДАЛЬНОЕ ОКНО (МОБИЛЬНОЕ) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 20000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 25px 20px;
+            border-radius: 30px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .modal-content h2 {
+            color: #1b4d3d;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        .modal-content p {
+            font-size: 1.1rem;
+            margin: 15px 0;
+            color: #333;
+        }
+        
+        .modal-content input {
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 3px solid #af7f5a;
+            border-radius: 50px;
+            width: 100%;
+            margin-bottom: 20px;
+            -webkit-appearance: none;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .modal-btn {
+            flex: 1;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 10px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-bottom: 5px solid #2e7d32;
+            min-width: 120px;
+        }
+        
+        .modal-btn.close {
+            background: #f44336;
+            border-bottom-color: #b71c1c;
+        }
+        
+        /* УВЕДОМЛЕНИЯ */
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 15px;
+            right: 15px;
+            padding: 15px 20px;
+            border-radius: 50px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            z-index: 30000;
+            animation: slideDown 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        
+        .notification.success {
+            background: #4CAF50;
+        }
+        
+        .notification.error {
+            background: #f44336;
+        }
+        
+        .notification.info {
+            background: #2196F3;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        /* ПЛАНШЕТЫ И БОЛЬШЕ */
+        @media (min-width: 600px) {
+            .card-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            h1 {
+                font-size: 2.8rem;
+            }
+            
+            .tab-btn {
+                font-size: 1.2rem;
+                padding: 12px 20px;
+            }
+        }
+        
+        @media (min-width: 900px) {
+            .card-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        /* ОЧЕНЬ МАЛЕНЬКИЕ ЭКРАНЫ */
+        @media (max-width: 380px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .tab-btn {
+                font-size: 0.9rem;
+                padding: 8px 12px;
+            }
+            
+            .send-btn {
+                font-size: 1.1rem;
+                padding: 12px 20px;
+            }
+        }
+    </style>
+    <!-- Подключение EmailJS -->
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1>🐘 ANIMAL WORLD 🦁</h1>
+        <div style="text-align: center;"><span class="sub">🔊 REAL SOUNDS · Grades 2–6</span></div>
+
+        <!-- Статистика теперь сверху -->
+        <div class="stats-bar" id="statsBar">
+            <span>✅ <span class="correct" id="correctCount">0</span></span>
+            <span>❌ <span class="wrong" id="wrongCount">0</span></span>
+            <span>📊 <span id="totalQuestions">50</span></span>
+        </div>
+
+        <!-- Tabs for rounds (горизонтальный скролл) -->
+        <div class="tabs">
+            <button class="tab-btn active" data-round="round1">📸 ROUND 1 · Pictures</button>
+            <button class="tab-btn" data-round="round2">🔊 ROUND 2 · Sounds</button>
+            <button class="tab-btn" data-round="round3">🌍 ROUND 3 · Riddles</button>
+            <button class="tab-btn" data-round="round4">👑 ROUND 4 · National</button>
+        </div>
+
+        <!-- Round containers -->
+        <div id="round1" class="round-block">
+            <div class="round-title">📸 What animal?</div>
+            <div id="round1-grid" class="card-grid"></div>
+        </div>
+        
+        <div id="round2" class="round-block" style="display:none;">
+            <div class="round-title">🔊 Who says that?</div>
+            <div id="round2-grid" class="card-grid"></div>
+        </div>
+        
+        <div id="round3" class="round-block" style="display:none;">
+            <div class="round-title">🌍 Riddles + Countries</div>
+            <div id="round3-grid" class="card-grid"></div>
+        </div>
+        
+        <div id="round4" class="round-block" style="display:none;">
+            <div class="round-title">👑 National Animals</div>
+            <div id="round4-grid" class="card-grid"></div>
+        </div>
+
+        <div class="footer-note">
+            ✨ Press 🔊 to hear sounds · Type answer · Press ✅
+        </div>
+    </div>
+
+    <!-- Кнопка отправки ПО ЦЕНТРУ ВНИЗУ -->
+    <div class="send-btn-container">
+        <button class="send-btn" id="openSendModal">
+            <span>📧</span> ОТПРАВИТЬ ОТВЕТЫ
+        </button>
+    </div>
+
+    <!-- Модальное окно для имени ученика -->
+    <div class="modal" id="studentNameModal">
+        <div class="modal-content">
+            <h2>📝 Student Name</h2>
+            <p>Please enter your name:</p>
+            <input type="text" id="studentName" placeholder="Your name..." autocomplete="off">
+            <div class="modal-buttons">
+                <button class="modal-btn" id="sendAnswersBtn">📧 Send</button>
+                <button class="modal-btn close" id="closeModalBtn">✖ Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ============================================
+            // 🔑 НАСТРОЙКИ EMAILJS - ЗАМЕНИ НА СВОИ!!!
+            // ============================================
+            const EMAILJS_PUBLIC_KEY = "qsuAEqQnEgvF9H5my";      // Из вкладки Account → API Keys
+            const EMAILJS_SERVICE_ID = "service_p2q0ybx";      // Из вкладки Email Services
+            const EMAILJS_TEMPLATE_ID = "template_hgvi74h";    // Из вкладки Email Templates            
+            // Инициализация EmailJS
+            if (EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY_HERE") {
+                emailjs.init(EMAILJS_PUBLIC_KEY);
+            }
+            
+            // ----- ROUND 1: Pictures (descriptions) -----
+            const round1data = [
+                { q: "I am the king of the jungle. I have a big mane.", ans: "lion", flag: "" },
+                { q: "I am very big and grey. I have a long trunk.", ans: "elephant", flag: "" },
+                { q: "I am a pet. I say 'Woof! Woof!' I am man's best friend.", ans: "dog", flag: "" },
+                { q: "I am black and white. I love to eat bamboo. I come from China.", ans: "panda", flag: "" },
+                { q: "I am very tall. I have a very long neck.", ans: "giraffe", flag: "" },
+                { q: "I can jump high. I have a pouch for my baby. I live in Australia.", ans: "kangaroo", flag: "" },
+                { q: "I am a big cat with black stripes.", ans: "tiger", flag: "" },
+                { q: "I am a small pet. I say 'Meow!' and I love milk.", ans: "cat", flag: "" },
+                { q: "I live in the ocean. I have sharp teeth. People are afraid of me.", ans: "shark", flag: "" },
+                { q: "I am very slow. I carry my house on my back.", ans: "turtle", flag: "" }
+            ];
+
+            // ----- ROUND 2: SOUNDS (from your local folder) -----
+            const round2data = [
+                { q: "What animal says 'Mooooo'?", ans: "cow", sound: "sounds/cow.mp3" },
+                { q: "What animal says 'Oink oink'?", ans: "pig", sound: "sounds/pig.mp3" },
+                { q: "What animal says 'Cock-a-doodle-doo'?", ans: "rooster", sound: "sounds/rooster.mp3" },
+                { q: "What animal says 'Baa-baa'?", ans: "sheep", sound: "sounds/sheep.mp3" },
+                { q: "What animal says 'Neigh'?", ans: "horse", sound: "sounds/horse.mp3" },
+                { q: "What animal says 'Sssss'?", ans: "snake", sound: "sounds/snake.mp3" },
+                { q: "What animal says 'Quack-quack'?", ans: "duck", sound: "sounds/duck.mp3" },
+                { q: "What animal says 'Ribbit ribbit'?", ans: "frog", sound: "sounds/frog.mp3" },
+                { q: "What animal says 'Grrrr' (growl)?", ans: "bear", sound: "sounds/bear.mp3" },
+                { q: "What animal says 'Ooh ooh ah ah'?", ans: "monkey", sound: "sounds/monkey.mp3" }
+            ];
+
+            // ----- ROUND 3: Riddles with countries (30 questions) -----
+            const round3data = [
+                { q: "I am the 'ship of the desert'. I can live without water. Found in Egypt.", ans: "camel", flag: "🇪🇬 Egypt" },
+                { q: "I am pink and love mud. Farmers raise me in France and Germany.", ans: "pig", flag: "🇫🇷🇩🇪 France/Germany" },
+                { q: "I sleep all winter (hibernate). I love honey. Forests of Russia, Canada.", ans: "bear", flag: "🇷🇺🇨🇦 Russia/Canada" },
+                { q: "I am a bird, but I can't fly. I live in Antarctica. I wear a black and white suit.", ans: "penguin", flag: "🇦🇶 Antarctica" },
+                { q: "I am orange with a bushy tail. I am very cunning. Fairy tales of Europe.", ans: "fox", flag: "🇪🇺 Europe" },
+                { q: "I am yellow and black. I make honey. Popular in Italy and Spain.", ans: "bee", flag: "🇮🇹🇪🇸 Italy/Spain" },
+                { q: "I am a big cat with black stripes. I am the national animal of India.", ans: "tiger", flag: "🇮🇳 India" },
+                { q: "I have 8 legs and live in the sea. I am very smart. Near Japan and Greece.", ans: "octopus", flag: "🇯🇵🇬🇷 Japan/Greece" },
+                { q: "I am a funny hopper from Australia. I carry my baby in a pouch.", ans: "kangaroo", flag: "🇦🇺 Australia" },
+                { q: "I am big and strong. I say 'Neigh'. People in Spain and Mexico ride me.", ans: "horse", flag: "🇪🇸🇲🇽 Spain/Mexico" },
+                { q: "I am called the 'lion dog' because I look like a tiny lion. I come from China.", ans: "chow chow", flag: "🇨🇳 China" },
+                { q: "I am very long and have no legs. In Brazil, there is a huge version called anaconda.", ans: "snake", flag: "🇧🇷 Brazil" },
+                { q: "I am the biggest animal in the ocean. I am not a fish. Near Iceland and Norway.", ans: "whale", flag: "🇮🇸🇳🇴 Iceland/Norway" },
+                { q: "I am a black and white bird. I am a symbol of New Zealand. I cannot fly.", ans: "kiwi", flag: "🇳🇿 New Zealand" },
+                { q: "I am a beautiful bird with long legs and a long neck. In Ukraine, I am a symbol of motherly love.", ans: "stork", flag: "🇺🇦 Ukraine" },
+                { q: "I am a reptile with a big smile. I live in rivers in Australia.", ans: "crocodile", flag: "🇦🇺 Australia" },
+                { q: "I am black and white. I love bamboo. I come from the mountains of China.", ans: "panda", flag: "🇨🇳 China" },
+                { q: "In Ancient Egypt, people thought I was a god. I say 'Meow'.", ans: "cat", flag: "🇪🇬 Egypt" },
+                { q: "I am a symbol of Australia. I am not a bear. I sleep 20 hours and eat eucalyptus.", ans: "koala", flag: "🇦🇺 Australia" },
+                { q: "I am a large bird. I cannot fly, but I run fast. I live in Africa. My eye is bigger than my brain.", ans: "ostrich", flag: "🇿🇦 Africa" },
+                { q: "I am the Amur tiger. I live in Eastern Russia.", ans: "amur tiger", flag: "🇷🇺 Russia" },
+                { q: "I am a spotted leopard. I am very rare. I live in the Far East of Russia.", ans: "amur leopard", flag: "🇷🇺 Russia" },
+                { q: "I am a giant deer with huge antlers. I live in Northern Russia and Canada.", ans: "moose", flag: "🇷🇺🇨🇦 Russia/Canada" },
+                { q: "I am a big brown furry animal. I am a famous symbol of Russia.", ans: "brown bear", flag: "🇷🇺 Russia" },
+                { q: "I am a grey bird in every UK city. Some people wanted to make me a national symbol.", ans: "pigeon", flag: "🇬🇧 United Kingdom" },
+                { q: "I am an elk – the king of the forest. I live in Russia and Canada.", ans: "elk", flag: "🇷🇺 Russia/Canada" },
+                { q: "I am a desert animal with a hump. I live in Arabia.", ans: "camel", flag: "🇸🇦 Arabia" },
+                { q: "I am a big reptile with a strong jaw. I live in swamps in the USA.", ans: "alligator", flag: "🇺🇸 USA" },
+                { q: "I am a red panda. I live in the Himalayas. I am not a bear.", ans: "red panda", flag: "🇨🇳 Himalayas" },
+                { q: "I am a beaver. I build dams. I am a national symbol of Canada.", ans: "beaver", flag: "🇨🇦 Canada" }
+            ];
+
+            // ----- ROUND 4: National Animals (10 questions) -----
+            const round4data = [
+                { q: "I am the king of beasts. National animal of England. Royal Coat of Arms.", ans: "lion", flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿 England" },
+                { q: "Mythical white horse with a horn. National animal of Scotland.", ans: "unicorn", flag: "🏴󠁧󠁢󠁳󠁣󠁴󠁿 Scotland" },
+                { q: "Red fire-breathing dragon. National animal of Wales.", ans: "dragon", flag: "🏴󠁧󠁢󠁷󠁬󠁳󠁿 Wales" },
+                { q: "Brave dog breed. Symbol of British determination. Bulldog.", ans: "bulldog", flag: "🇬🇧 UK" },
+                { q: "Giant deer with huge antlers. National animal of Northern Ireland.", ans: "irish elk", flag: "🇮🇪 N. Ireland" },
+                { q: "Big brown bear. Loves honey. Famous symbol of Russia.", ans: "bear", flag: "🇷🇺 Russia" },
+                { q: "Big striped cat. Lives in Far East of Russia. Amur tiger.", ans: "amur tiger", flag: "🇷🇺 Russia" },
+                { q: "Rarest big cat with spots. Only ~30 left in Russia.", ans: "amur leopard", flag: "🇷🇺 Russia" },
+                { q: "Giant deer. Lives in northern forests. Elk or moose.", ans: "elk", flag: "🇷🇺 Russia" },
+                { q: "Grey bird in cities. Was candidate for UK national animal.", ans: "pigeon", flag: "🇬🇧 UK (fun fact)" }
+            ];
+
+            // Объединяем все данные для подсчета правильных ответов
+            const allQuestionsData = [...round1data, ...round2data, ...round3data, ...round4data];
+            
+            // Массив для хранения состояния ответов (правильно/неправильно)
+            let answerStatus = new Array(allQuestionsData.length).fill(null);
+            
+            // Элементы для отображения статистики
+            const correctSpan = document.getElementById('correctCount');
+            const wrongSpan = document.getElementById('wrongCount');
+            const totalSpan = document.getElementById('totalQuestions');
+            totalSpan.textContent = allQuestionsData.length;
+
+            // Функция обновления статистики
+            function updateStats() {
+                const correct = answerStatus.filter(status => status === true).length;
+                const wrong = answerStatus.filter(status => status === false).length;
+                correctSpan.textContent = correct;
+                wrongSpan.textContent = wrong;
+            }
+
+            // Function to render cards
+            function renderGrid(containerId, dataArray, hasSound = false, startIndex = 0) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = '';
+                
+                dataArray.forEach((item, idx) => {
+                    const globalIndex = startIndex + idx;
+                    const card = document.createElement('div');
+                    card.className = 'question-card';
+
+                    // Question number
+                    const num = document.createElement('div');
+                    num.className = 'q-num';
+                    num.textContent = `#${globalIndex + 1}`;
+                    card.appendChild(num);
+
+                    // Flag if present
+                    if (item.flag) {
+                        const flagDiv = document.createElement('div');
+                        flagDiv.className = 'flag-badge';
+                        flagDiv.textContent = item.flag;
+                        card.appendChild(flagDiv);
+                    }
+
+                    // Question text
+                    const qDiv = document.createElement('div');
+                    qDiv.className = 'q-content';
+                    qDiv.textContent = item.q;
+                    card.appendChild(qDiv);
+
+                    // Sound button (if this round has sounds)
+                    if (hasSound && item.sound) {
+                        const soundBtn = document.createElement('button');
+                        soundBtn.className = 'sound-btn';
+                        soundBtn.innerHTML = '🔊 LISTEN';
+                        
+                        const audio = new Audio(item.sound);
+                        
+                        soundBtn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            
+                            // Stop any currently playing audio
+                            if (window.currentAudio && window.currentAudio !== audio) {
+                                window.currentAudio.pause();
+                                window.currentAudio.currentTime = 0;
+                                
+                                // Reset all sound buttons
+                                document.querySelectorAll('.sound-btn').forEach(btn => {
+                                    btn.classList.remove('playing');
+                                    btn.innerHTML = '🔊 LISTEN';
+                                });
+                            }
+                            
+                            // Play this audio
+                            audio.play();
+                            window.currentAudio = audio;
+                            
+                            // Visual feedback
+                            soundBtn.classList.add('playing');
+                            soundBtn.innerHTML = '🔊 PLAYING...';
+                            
+                            // Reset button when audio ends
+                            audio.onended = () => {
+                                soundBtn.classList.remove('playing');
+                                soundBtn.innerHTML = '🔊 LISTEN';
+                            };
+                        });
+                        
+                        card.appendChild(soundBtn);
+                    }
+
+                    // Answer area
+                    const answerDiv = document.createElement('div');
+                    answerDiv.className = 'answer-area';
+                    
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.placeholder = 'type answer...';
+                    input.className = 'answer-input';
+                    
+                    const checkBtn = document.createElement('button');
+                    checkBtn.className = 'check-btn';
+                    checkBtn.textContent = '✅ CHECK';
+                    
+                    const result = document.createElement('div');
+                    result.className = 'result-badge';
+                    
+                    checkBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const userAnswer = input.value.trim().toLowerCase();
+                        const correctAnswer = item.ans.toLowerCase();
+                        
+                        // Проверка ответа
+                        let isCorrect = false;
+                        if (userAnswer.includes(correctAnswer) || 
+                            (correctAnswer.includes(userAnswer) && userAnswer.length > 2)) {
+                            isCorrect = true;
+                            result.innerHTML = '✅ CORRECT!';
+                            result.style.color = 'green';
+                        } else {
+                            isCorrect = false;
+                            result.innerHTML = '❌ TRY AGAIN';
+                            result.style.color = 'red';
+                        }
+                        
+                        // Сохраняем статус ответа
+                        answerStatus[globalIndex] = isCorrect;
+                        updateStats();
+                    });
+                    
+                    answerDiv.appendChild(input);
+                    answerDiv.appendChild(checkBtn);
+                    answerDiv.appendChild(result);
+                    card.appendChild(answerDiv);
+                    
+                    container.appendChild(card);
+                });
+            }
+
+            // Render all rounds с правильными индексами
+            renderGrid('round1-grid', round1data, false, 0);
+            renderGrid('round2-grid', round2data, true, round1data.length);
+            renderGrid('round3-grid', round3data, false, round1data.length + round2data.length);
+            renderGrid('round4-grid', round4data, false, round1data.length + round2data.length + round3data.length);
+
+            // Tab switching
+            const tabs = document.querySelectorAll('.tab-btn');
+            const rounds = {
+                round1: document.getElementById('round1'),
+                round2: document.getElementById('round2'),
+                round3: document.getElementById('round3'),
+                round4: document.getElementById('round4')
+            };
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    for (let r in rounds) {
+                        rounds[r].style.display = 'none';
+                    }
+                    
+                    const roundToShow = tab.dataset.round;
+                    if (rounds[roundToShow]) {
+                        rounds[roundToShow].style.display = 'block';
+                    }
+                });
+            });
+
+            // ----- Функция сбора всех ответов со статистикой -----
+            function collectAllAnswersWithStats(studentName) {
+                const cards = document.querySelectorAll('.question-card');
+                const totalQuestions = cards.length;
+                const correct = answerStatus.filter(status => status === true).length;
+                const wrong = answerStatus.filter(status => status === false).length;
+                const unanswered = answerStatus.filter(status => status === null).length;
+                const percentage = totalQuestions > 0 ? Math.round((correct / totalQuestions) * 100) : 0;
+                
+                let result = "=".repeat(50) + "\n";
+                result += "🐾 ANIMAL WORLD QUIZ RESULTS 🐾\n";
+                result += "=".repeat(50) + "\n\n";
+                
+                result += `📅 Date: ${new Date().toLocaleString()}\n`;
+                result += `👤 Student: ${studentName || 'Not specified'}\n`;
+                result += `📧 Sent to: tubekova@yandex.ru\n\n`;
+                
+                result += "📊 STATISTICS:\n";
+                result += "-".repeat(30) + "\n";
+                result += `✅ Correct: ${correct}/${totalQuestions}\n`;
+                result += `❌ Wrong: ${wrong}/${totalQuestions}\n`;
+                result += `❓ Unanswered: ${unanswered}/${totalQuestions}\n`;
+                result += `📈 Score: ${percentage}%\n\n`;
+                
+                result += "📝 DETAILED ANSWERS:\n";
+                result += "-".repeat(30) + "\n";
+                
+                cards.forEach((card, index) => {
+                    // Определяем раунд
+                    let roundNum = 1;
+                    if (index >= 10 && index < 20) roundNum = 2;
+                    else if (index >= 20 && index < 50) roundNum = 3;
+                    else if (index >= 50) roundNum = 4;
+                    
+                    const qNum = card.querySelector('.q-num')?.textContent || `#${index+1}`;
+                    const question = card.querySelector('.q-content')?.textContent || 'Question';
+                    const answer = card.querySelector('.answer-input')?.value || '(no answer)';
+                    const flag = card.querySelector('.flag-badge')?.textContent || '';
+                    const status = answerStatus[index] === true ? '✅' : (answerStatus[index] === false ? '❌' : '❓');
+                    
+                    result += `\n${status} R${roundNum} ${qNum}\n`;
+                    if (flag) result += `   ${flag}\n`;
+                    result += `   Q: ${question.substring(0, 50)}...\n`;
+                    result += `   A: ${answer}\n`;
+                });
+                
+                result += "\n" + "=".repeat(50) + "\n";
+                result += "END OF REPORT\n";
+                result += "=".repeat(50) + "\n";
+                
+                return result;
+            }
+
+            // ----- Функция показа уведомлений -----
+            function showNotification(message, type = 'success') {
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 4000);
+            }
+
+            // ----- Отправка через EmailJS -----
+            async function sendAnswersViaEmailJS(studentName) {
+                // Проверяем, что ключи установлены
+                if (EMAILJS_PUBLIC_KEY === "YOUR_PUBLIC_KEY_HERE") {
+                    showNotification('❌ EmailJS not configured. Please set your keys in code.', 'error');
+                    return false;
+                }
+                
+                const answers = collectAllAnswersWithStats(studentName);
+                
+                const templateParams = {
+                    to_email: 'tubekova@yandex.ru',
+                    from_name: 'Animal World Quiz',
+                    student_name: studentName,
+                    answers: answers,
+                    date: new Date().toLocaleString()
+                };
+                
+                try {
+                    showNotification('⏳ Sending answers...', 'info');
+                    
+                    const response = await emailjs.send(
+                        EMAILJS_SERVICE_ID,
+                        EMAILJS_TEMPLATE_ID,
+                        templateParams
+                    );
+                    
+                    if (response.status === 200) {
+                        showNotification('✅ Answers sent to tubekova@yandex.ru!', 'success');
+                        return true;
+                    } else {
+                        showNotification('❌ Error sending answers.', 'error');
+                        return false;
+                    }
+                } catch (error) {
+                    console.error('EmailJS Error:', error);
+                    showNotification('❌ Connection error. Check settings.', 'error');
+                    return false;
+                }
+            }
+
+            // ----- Модальное окно -----
+            const modal = document.getElementById('studentNameModal');
+            const openBtn = document.getElementById('openSendModal');
+            const closeBtn = document.getElementById('closeModalBtn');
+            const sendBtn = document.getElementById('sendAnswersBtn');
+            const nameInput = document.getElementById('studentName');
+            const sendButton = document.querySelector('.send-btn');
+
+            openBtn.addEventListener('click', () => {
+                modal.style.display = 'flex';
+                nameInput.value = '';
+                nameInput.focus();
+            });
+
+            closeBtn.addEventListener('click', () => {
+                modal.style.display = 'none';
+            });
+
+            sendBtn.addEventListener('click', async () => {
+                const studentName = nameInput.value.trim();
+                if (!studentName) {
+                    alert('Please enter your name!');
+                    return;
+                }
+                
+                sendBtn.disabled = true;
+                sendBtn.textContent = '⏳ Sending...';
+                sendButton.classList.add('sending');
+                
+                const success = await sendAnswersViaEmailJS(studentName);
+                
+                sendBtn.disabled = false;
+                sendBtn.textContent = '📧 Send';
+                sendButton.classList.remove('sending');
+                
+                if (success) {
+                    modal.style.display = 'none';
+                }
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+
+            // Error handling for audio
+            window.addEventListener('error', (e) => {
+                if (e.target.tagName === 'AUDIO') {
+                    console.log('Audio file error');
+                }
+            }, true);
+        })();
+    </script>
+</body>
+</html>
